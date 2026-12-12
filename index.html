@@ -124,8 +124,11 @@ input[type=search]{-webkit-appearance:none;appearance:none}
 .prof .pn{font-size:22px;font-weight:800;letter-spacing:-.3px;margin-top:4px}
 .prof .pbio{color:#cfd2d8;font-size:15px;max-width:320px;white-space:pre-wrap}
 .stats{display:flex;gap:10px;width:100%;margin:10px 0 4px}
-.stats div{flex:1;background:var(--s1);border-radius:14px;padding:10px 6px}
+.stats button{flex:1;flex-direction:column;gap:0;background:var(--s1);border-radius:14px;padding:10px 6px}
 .stats b{display:block;font-size:21px;letter-spacing:-.3px}
+.stats button.on{box-shadow:inset 0 0 0 2px var(--tx)}
+.pyr button.pr{width:100%;background:none;padding:0;min-height:34px}
+.pyr button.pr.on{background:var(--s2)}
 .stats span{font-size:12px;color:var(--mu)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
 .sw button{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%}
@@ -174,7 +177,7 @@ button.sm{min-height:36px;padding:0 14px;font-size:14px;border-radius:11px;flex:
 <input type="file" id="fgroup" accept="image/*" hidden>
 <script>
 /* ===================== Costanti e utilità ===================== */
-const VER='10.1';   // cambia a ogni aggiornamento: tutti devono rifare l'accesso
+const VER='10.2';   // cambia a ogni aggiornamento: tutti devono rifare l'accesso
 const DB='https://duxpan-856ff-default-rtdb.europe-west1.firebasedatabase.app';       // ← indirizzo del Realtime Database di Firebase (vedi guida). Vuoto = social spento
 const GR=['4','5','5+','6A','6A+','6B','6B+','6C','6C+','7A','7A+','7B','7B+','7C','7C+','8A'];
 const T={s:{c:'#2ee59d',l:'Start'},h:{c:'#3aa0ff',l:'Prese'},f:{c:'#ffb020',l:'Piedi'},t:{c:'#ff4d6d',l:'Top'}};
@@ -268,7 +271,7 @@ const lres=l=>l.items.map(it=>{const pn=D.panels.find(x=>x.id===it.p);if(!pn)ret
 const NAV=[['view','board','Blocchi'],['list','grid','Elenco'],['new','plus','Nuovo'],['social','chat','Social'],['set','user','Profilo']];
 $('nav').innerHTML=NAV.map(([v,i,l])=>`<button data-v="${v}">${ic(i)}<span>${l}</span>${v==='social'?'<b class="bd" id="bdg"></b>':''}</button>`).join('');
 function setNav(){
-  const a=view==='edit'?(remote?(RV&&RV.src==='msg'?'social':'list'):'new'):view==='rview'?(RV&&RV.src==='msg'?'social':'list'):({lists:'list',listd:'list',sld:'list',chat:'social',pedit:'set',people:'social',ginfo:'social',uprof:(UP&&UP.back==='sld'?'list':'social')}[view]||view);
+  const a=view==='edit'?(remote?(RV&&RV.src==='msg'?'social':'list'):'new'):view==='rview'?(RV&&RV.src==='msg'?'social':RV&&RV.src==='stats'?(RV.back==='set'?'set':'social'):'list'):({lists:'list',listd:'list',sld:'list',chat:'social',pedit:'set',people:'social',ginfo:'social',uprof:(UP&&UP.back==='sld'?'list':'social')}[view]||view);
   document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('a',b.dataset.v===a));
 }
 const pillHTML=()=>D.panels.length?`<button class="pill" id="pp"><span>${esc(PN().name)}</span> ▾</button>`:'<div class="h1">Il mio pannello</div>';
@@ -320,12 +323,12 @@ function rView(){
   top.innerHTML=`${pillHTML()}${vRight((pos>=0?pos+1:'–')+' / '+n)}`;bindPill();bindVf();
   const s=p.send,saved=inAny(pn.id,p.id);
   const who=[p.by?'di '+esc(p.by):'',p.from?'da '+esc(p.from):''].filter(Boolean).join(' · ');
-  bar.innerHTML=`<div class="ttl"><div class="nm">${esc(p.name||'Senza nome')}<span class="sub">${s?`<span class="ok">✓ Salito</span> · ${new Date(s.d).toLocaleDateString('it-IT')} · ${s.a} tent. · voto ${s.g} · ${'★'.repeat(s.s)||'–'}`:`Da fare · ${p.holds.length} prese${who?' · '+who:''}`}</span></div><span class="gb" style="color:${gcol(p.grade)}">${p.grade}</span></div>
+  bar.innerHTML=`<div class="ttl"><div class="nm">${esc(p.name||'Senza nome')}<span class="sub">${s?`<span class="ok">✓ Salito</span> · ${new Date(s.d).toLocaleDateString('it-IT')} · ${s.a} tent. · voto ${s.g} · ${'★'.repeat(s.s)||'–'}`:`Da fare · ${p.holds.length} prese${who?' · '+who:''}`}${p.fq?' · in attesa di rete':''}</span></div><span class="gb" style="color:${gcol(p.grade)}">${p.grade}</span></div>
   ${p.note?`<div class="note">${esc(p.note)}</div>`:''}
-  <div class="row"><button class="ib ${saved?'gold':''}" id="bl" aria-label="Salva in lista">${ic('bookmark',22,saved?'currentColor':'none')}</button><button class="ib" id="bsd" aria-label="Invia">${ic('send',22)}</button><button class="ib" id="be" aria-label="Modifica">${ic('edit',22)}</button><button id="bk" class="${s?'':'pri'}">${s?'Modifica salita':'Segna come salito'}</button></div>`;
+  <div class="row"><button class="ib ${saved?'gold':''}" id="bl" aria-label="Salva in lista">${ic('bookmark',22,saved?'currentColor':'none')}</button><button class="ib" id="bsd" aria-label="Invia">${ic('send',22)}</button>${p.ak&&(!sess||p.ak!==sess.key)?'':`<button class="ib" id="be" aria-label="Modifica">${ic('edit',22)}</button>`}<button id="bk" class="${s?'':'pri'}">${s?'Modifica salita':'Segna come salito'}</button></div>`;
   $('bl').onclick=listSheet;
   $('bsd').onclick=()=>shareSheet(pn,p);
-  $('be').onclick=()=>{edit=JSON.parse(JSON.stringify(p));hist=[];zreset();view='edit';render()};
+  if($('be'))$('be').onclick=()=>{edit=JSON.parse(JSON.stringify(p));hist=[];zreset();view='edit';render()};
   $('bk').onclick=sendDialog;
 }
 
@@ -344,7 +347,7 @@ function rEdit(){
   $('bnt').onclick=noteSheet;
   $('bc').onclick=()=>{edit=null;zreset();view=rem?'rview':'view';render()};
   $('bs').onclick=saveEdit;
-  if($('bd'))$('bd').onclick=()=>{if(confirm('Eliminare questo blocco?')){const pn=PN();pn.problems.splice(idx,1);idx=Math.max(0,idx-1);save();markStats();edit=null;zreset();view='view';render()}};
+  if($('bd'))$('bd').onclick=()=>{if(confirm('Eliminare questo blocco? Se è tuo, sparisce anche dal feed del gruppo.')){const pn=PN(),b=pn.problems[idx];if(canFeed()&&b.ak===sess.key)ls.set('pn_fdel',fdels().concat({id:pn.id+'_'+b.id,sp:sess.space}));pn.problems.splice(idx,1);idx=Math.max(0,idx-1);save();markStats();edit=null;zreset();view='view';render();flush()}};
 }
 function noteSheet(){
   const m=$('modal'),b=$('mbox');m.style.display='flex';
@@ -399,7 +402,7 @@ function paintRows(){
   const L=fList(),all=F.scope==='all';
   $('fcount').textContent=`${L.length} ${L.length===1?'blocco':'blocchi'}${fActive()?' · filtri attivi':''}`;
   $('ff').classList.toggle('on',fActive());
-  R2.innerHTML=L.length?L.map(o=>`<div class="item" data-p="${o.pn.id}" data-i="${o.i}"><span class="gr" style="color:${gcol(o.p.grade)}">${o.p.grade}</span><span class="nm">${esc(o.p.name||'Senza nome')}<small>${new Date(created(o.p)).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})} · ${o.p.holds.length} prese${all?' · '+esc(o.pn.name):''}${o.p.by?' · di '+esc(o.p.by):''}${o.p.from?' · da '+esc(o.p.from):''}</small></span>${o.p.send?`<span class="ok">✓ ${'★'.repeat(o.p.send.s)}</span>`:''}</div>`).join(''):`<div class="empty">Nessun blocco trovato.${(F.q||fActive())?'<button id="fz">Azzera ricerca e filtri</button>':''}</div>`;
+  R2.innerHTML=L.length?L.map(o=>`<div class="item" data-p="${o.pn.id}" data-i="${o.i}"><span class="gr" style="color:${gcol(o.p.grade)}">${o.p.grade}</span><span class="nm">${esc(o.p.name||'Senza nome')}<small>${new Date(created(o.p)).toLocaleDateString('it-IT',{day:'numeric',month:'short',year:'numeric'})} · ${o.p.holds.length} prese${all?' · '+esc(o.pn.name):''}${o.p.by?' · di '+esc(o.p.by):''}${o.p.from?' · da '+esc(o.p.from):''}${o.p.fq?' · in attesa di rete':''}</small></span>${o.p.send?`<span class="ok">✓ ${'★'.repeat(o.p.send.s)}</span>`:''}</div>`).join(''):`<div class="empty">Nessun blocco trovato.${(F.q||fActive())?'<button id="fz">Azzera ricerca e filtri</button>':''}</div>`;
   const z=$('fz');if(z)z.onclick=()=>{fReset();render()};
 }
 function filterSheet(){
@@ -505,9 +508,11 @@ function statusText(){
 function rSet(){
   const P=$('panel'),pn=PN(),hp=D.panels.length>0,m=me();P.style.display='block';
   $('top').innerHTML='<div class="h1">Profilo</div>';$('bar').innerHTML='';
-  const ms=myStats();
+  const ms=myStats(),old=[];
+  if(canFeed())D.panels.forEach(p=>p.problems.forEach(b=>{if(mine(b)&&!b.fd&&!b.fq&&(!b.by||b.by===sess.name))old.push(b)}));
   P.innerHTML=`<div class="prof">${avatarRaw(m.n,84,m.av,m.co,'me')}<div class="pn">${esc(m.n)}</div>${m.k?`<div class="mu">@${esc(m.k)}</div>`:''}${m.bio?`<div class="pbio">${esc(m.bio)}</div>`:''}
-  <div class="row" style="width:100%"><button class="pri" id="pe">Modifica profilo</button><button id="oq">${sess&&sess.local?'Accedi':'Esci'}</button></div><div class="mu" style="margin-top:6px">${statusText()}</div></div>${statsHTML(ms.st,ms.asc)}`+
+  <div class="row" style="width:100%"><button class="pri" id="pe">Modifica profilo</button><button id="oq">${sess&&sess.local?'Accedi':'Esci'}</button></div><div class="mu" style="margin-top:6px">${statusText()}</div></div>${statsHTML(ms.st)}`+
+  (old.length?`<button id="opub" style="width:100%;margin-top:14px">Pubblica nel feed i blocchi precedenti (${old.length})</button>`:'')+
   (hp?`<h2 style="margin-top:22px">Pannello: ${esc(pn.name)}</h2><p class="s">Quando cambi le prese sul muro, crea un nuovo pannello con la nuova foto: i blocchi vecchi restano sul vecchio pannello.</p>
   <div class="row"><button id="o0">Rinomina</button><button id="o1">Sostituisci foto</button></div>
   <div class="row" style="margin-top:10px">${social()&&sess.ok?'<button id="oshare">Condividi con il gruppo</button>':''}<button id="o5" class="red">Elimina pannello</button></div>`:'')+
@@ -517,17 +522,19 @@ function rSet(){
   <div class="row"><button id="o2">Esporta</button><button id="o3">Importa</button></div>
   <h2 style="margin-top:28px">Azzera</h2><p class="s">Cancella tutti i pannelli, i blocchi e le liste personali (anche dal cloud, se hai effettuato l\'accesso).</p><button id="o4" class="red" style="width:100%">Cancella tutto</button>
   <p class="s" style="text-align:center;margin-top:22px">Versione ${VER}</p>`;
+  bindStats(ms.st,ms,'set');
+  if($('opub'))$('opub').onclick=()=>{if(!confirm('Pubblicare '+old.length+' blocchi nel feed? Li vedrà tutto il gruppo.'))return;old.forEach(b=>{b.ak=sess.key;b.by=sess.name;b.fq=Date.now()});save();render();toast(navigator.onLine?'Carico i blocchi…':'Li carico appena torna la rete');flush()};
   $('pe').onclick=()=>{PE=null;view='pedit';render()};
   $('oq').onclick=()=>{if(sess&&sess.local)showLogin('', 'in');else logout()};
   if($('oshare'))$('oshare').onclick=async()=>{if(!needNet())return;try{pn.up=false;toast('Carico la foto…');await upPhoto(pn);toast('Pannello condiviso con il gruppo')}catch(e){toast('Non riuscito')}};
   if(hp){
     $('o0').onclick=()=>{const n=prompt('Nome del pannello',pn.name);if(n&&n.trim()){pn.name=n.trim();pn.up=false;save();render()}};
     $('o1').onclick=()=>{if(confirm('Sostituire la foto? I blocchi restano nelle stesse posizioni sulla nuova foto: fallo solo se l\'inquadratura è identica. Se le prese sul muro sono cambiate, crea invece un nuovo pannello.')){pending={mode:'replace'};$('fphoto').click()}};
-    $('o5').onclick=()=>{if(confirm('Eliminare il pannello "'+pn.name+'" con tutti i suoi blocchi?')){D.panels=D.panels.filter(p=>p!==pn);D.cur=D.panels[0]?D.panels[0].id:null;idx=0;save();view='view';render()}};
+    $('o5').onclick=()=>{if(confirm('Eliminare il pannello "'+pn.name+'" con tutti i suoi blocchi?')){ls.set('pn_hid',hidden().concat(pn.id));D.panels=D.panels.filter(p=>p!==pn);D.cur=D.panels[0]?D.panels[0].id:null;idx=0;save();view='view';render()}};
   }
   $('o6').onclick=newPanelSheet;$('o2').onclick=exportData;$('o3').onclick=()=>$('fimport').click();
   if($('csync'))$('csync').onclick=()=>cloudSync(true,true);
-  $('o4').onclick=()=>{if(confirm('Cancellare tutto?'+(sess&&!sess.local?' Verranno cancellati anche dal cloud e dagli altri tuoi dispositivi.':'')+' Non si può annullare.')){D={panels:[],lists:[],cur:null,prefs:D.prefs||{},sync:D.sync};idx=0;save();markStats();view='view';render()}};
+  $('o4').onclick=()=>{if(confirm('Cancellare tutto?'+(sess&&!sess.local?' Verranno cancellati anche dal cloud e dagli altri tuoi dispositivi.':'')+' Non si può annullare.')){D={panels:[],lists:[],cur:null,prefs:D.prefs||{},sync:D.sync};lastFu=null;idx=0;save();markStats();view='view';render()}};
 }
 function rPEdit(){
   const P=$('panel'),top=$('top');P.style.display='block';$('bar').innerHTML='';
@@ -772,9 +779,11 @@ async function saveEdit(){
   if(remote)return saveRemote();
   const pn=PN();
   if(!edit.name.trim())edit.name='Blocco '+(pn.problems.length+1);
-  if(edit.id){pn.problems[idx]=edit}
-  else{edit.id=uid();edit.c=Date.now();if(sess&&!sess.local)edit.by=sess.name;pn.problems.push(edit);idx=pn.problems.length-1}
-  save();markStats();edit=null;vForce=true;zreset();view='view';render();toast('Blocco salvato');
+  let q=false;
+  if(edit.id){if(canFeed()&&(edit.fd||edit.fq)&&mine(edit)){edit.ak=sess.key;edit.fq=Date.now();q=true}pn.problems[idx]=edit}
+  else{edit.id=uid();edit.c=Date.now();if(sess&&!sess.local)edit.by=sess.name;if(canFeed()){edit.ak=sess.key;edit.fq=Date.now();q=true}pn.problems.push(edit);idx=pn.problems.length-1}
+  save();markStats();edit=null;vForce=true;zreset();view='view';render();
+  toast(q&&!navigator.onLine?'Salvato. Va nel feed appena torna la rete':'Blocco salvato');flush();
 }
 function stageTap(e){
   const z=$('zoom');let nx,ny;
@@ -1004,7 +1013,7 @@ async function doAuth(){
     if(wipe){D.panels=[];D.lists=[];D.cur=null;D.prefs={};D.sync=null;idx=0;kv.set('d',D)}
     sess={name:prof.n||name,key,space,db,ver:VER,ok:true,prof:{av:prof.av||'',bio:prof.bio||'',co:prof.co||0,vis:prof.vis||'all'}};
     if(!prev||prev.key!==key){seen={};ls.set('pn_seen',seen)}
-    ls.set('pn_sess',sess);S.users=null;S.sl=null;S.last={};S.slT=0;
+    ls.set('pn_sess',sess);lastFu=null;S.users=null;S.sl=null;S.last={};S.slT=0;
     $('login').style.display='none';leave();view='view';render();updateBadge();tick();
     relLoad().catch(()=>{});markStats();loadMeta().catch(()=>{});cloudSync(true);
   }catch(e){fail('Non riesco a connettermi al database. Riprova.')}
@@ -1026,7 +1035,7 @@ async function saveProfile(f){
 }
 async function getUsers(force){
   if(!force&&S.users&&Date.now()-S.usersT<60000)return S.users;
-  S.usersT=Date.now();S.users=await net('GET','users')||{};return S.users;
+  S.usersT=Date.now();S.users=await net('GET','users')||{};ls.set('pn_users_'+sess.space,Object.fromEntries(Object.entries(S.users).map(([k,v])=>[k,{n:v.n}])));return S.users;
 }
 
 /* ---------- Foto del pannello condivise ---------- */
@@ -1070,7 +1079,7 @@ async function groupPanels(){
   $('gx').onclick=closeM;
   b.querySelectorAll('.item').forEach(e=>e.onclick=async()=>{
     try{toast('Scarico la foto…');const id=+e.dataset.id,ph=await getPhoto(id);
-      D.panels.push({id,name:e.dataset.n,photo:ph.d,ar:ph.ar,problems:[],up:true});D.cur=id;idx=0;save();closeM();leave();view='view';render();toast('Pannello scaricato')}
+      lastFu=null;D.panels.push({id,name:e.dataset.n,photo:ph.d,ar:ph.ar,problems:[],up:true});D.cur=id;idx=0;save();closeM();leave();view='view';render();toast('Pannello scaricato')}
     catch(er){toast('Non riuscito')}
   });
 }
@@ -1190,22 +1199,27 @@ function pickBlock(cb){
   b.querySelectorAll('.item').forEach(e=>e.onclick=()=>{const o=all[+e.dataset.i];closeM();cb(o.pn,o.p)});
 }
 async function shareSheet(pn,p){
-  if(!needNet())return;
+  if(!social()){toast('Entra in un gruppo dal Profilo');return}
   const m=$('modal'),b=$('mbox');m.style.display='flex';
   b.innerHTML=`<h2>Invia blocco</h2><div class="item" style="pointer-events:none"><span class="gr" style="color:${gcol(p.grade)}">${p.grade}</span><span class="nm">${esc(p.name)}<small>${esc(pn.name)}</small></span></div><input id="sm" placeholder="Messaggio (opzionale)" maxlength="200"><div class="plist" id="sl2"><div class="mu">Carico…</div></div><button id="xx">Chiudi</button>`;
   $('xx').onclick=closeM;
-  let us={};try{us=await getUsers(true)}catch(e){}
+  let us={};try{us=await getUsers(true)}catch(e){us=ls.get('pn_users_'+sess.space)||{}}
   const L=[['_all',groupName()]].concat(Object.entries(us).filter(([k])=>k!==sess.key).map(([k,v])=>[dmId(sess.key,k),v.n,k]));
   $('sl2').innerHTML=L.map(([c,n,k])=>`<div class="item" data-c="${esc(c)}">${c==='_all'?`<span class="ibg" style="width:36px;height:36px;border-radius:50%">${ic('people',18)}</span>`:avatar(n,36,k)}<span class="nm">${esc(n)}</span><span class="mu">Invia</span></div>`).join('');
   $('sl2').onclick=async ev=>{
     const e=ev.target.closest('.item');if(!e)return;
-    try{toast('Invio…');await upPhoto(pn);await postMsg(e.dataset.c,$('sm').value.trim(),payload(pn,p));closeM();toast('Inviato a '+e.querySelector('.nm').textContent)}
-    catch(er){toast('Invio non riuscito')}
+    const c=e.dataset.c,text=$('sm').value.trim(),block=payload(pn,p),to=e.querySelector('.nm').textContent;
+    $('sl2').onclick=null;
+    const wait=()=>{ls.set('pn_out',outbox().concat({id:mid(),k:sess.key,sp:sess.space,c,text,block}));closeM();toast('In pausa: lo invio appena torna la rete')};
+    if(!navigator.onLine)return wait();
+    try{toast('Invio…');await upPhoto(pn);await postMsg(c,text,block);closeM();toast('Inviato a '+to)}
+    catch(er){wait()}
   };
 }
 
 /* ---------- Blocchi ricevuti / di liste condivise ---------- */
-const localHas=it=>D.panels.some(p=>p.problems.some(b=>b.rid===it.rid));
+const same=(b,it)=>(!!b.rid&&b.rid===it.rid)||b.id===it.bid;
+const localHas=it=>D.panels.some(p=>p.problems.some(b=>same(b,it)));
 function openR(items,i,src,lid,back){RV={items,i,src,lid,back};view='rview';rShow()}
 async function rShow(){
   const it=RV.items[RV.i],c=peekPhoto(it.pid);
@@ -1219,7 +1233,7 @@ async function rShow(){
 function rRView(){
   const it=RV.items[RV.i],top=$('top'),bar=$('bar'),P=$('panel');
   draw(it.holds);
-  const title=RV.src==='list'?(SL&&SL.meta?SL.meta.n:'Lista'):'Blocco ricevuto';
+  const title=RV.src==='list'?(SL&&SL.meta?SL.meta.n:'Lista'):RV.src==='stats'?'Statistiche':'Blocco ricevuto';
   top.innerHTML=`<button class="ib" id="bk0" aria-label="Indietro">${ic('back',22)}</button><div class="h1" style="font-size:19px">${esc(title)}</div><span class="c">${RV.i+1} / ${RV.items.length}</span>`;
   const have=localHas(it);
   bar.innerHTML=`<div class="ttl"><div class="nm">${esc(it.name)}<span class="sub">${esc(it.pn||'')} · di ${esc(it.bn||uname(it.by))}</span></div><span class="gb" style="color:${gcol(it.grade)}">${it.grade}</span></div>${it.note?`<div class="note">${esc(it.note)}</div>`:''}
@@ -1227,7 +1241,7 @@ function rRView(){
   if(!remote.pn.photo){P.style.display='block';P.innerHTML='<div class="empty">Carico la foto del pannello…</div>'}
   $('bk0').onclick=()=>{const src=RV.src,bk=RV.back;remote=null;RV=null;zreset();view=bk||(src==='list'?'sld':(CH?'chat':'social'));render()};
   $('rs2').onclick=()=>{
-    if(have){const pn=D.panels.find(p=>p.problems.some(b=>b.rid===it.rid));D.cur=pn.id;idx=pn.problems.findIndex(b=>b.rid===it.rid);remote=null;RV=null;vForce=true;zreset();save();view='view';render()}
+    if(have){const pn=D.panels.find(p=>p.problems.some(b=>same(b,it)));D.cur=pn.id;idx=pn.problems.findIndex(b=>same(b,it));remote=null;RV=null;vForce=true;zreset();save();view='view';render()}
     else saveSheet(it);
   };
   if($('re'))$('re').onclick=()=>{edit={id:it.iid,name:it.name,grade:it.grade,holds:JSON.parse(JSON.stringify(it.holds)),note:it.note||''};hist=[];zreset();view='edit';render()};
@@ -1273,6 +1287,76 @@ async function saveRemote(){
     Object.assign(it,f);if(SL&&SL.meta)SL.meta.u=now;
     edit=null;zreset();view='rview';render();toast('Modifiche salvate per tutti');
   }catch(e){toast('Salvataggio non riuscito')}
+}
+
+/* ---------- Feed del gruppo e coda offline ---------- */
+let lastFu=null,pulling=false,flushing=false;
+const canFeed=()=>social()&&!sess.local;
+const mine=b=>!b.from&&!b.rid&&!(b.ak&&(!sess||b.ak!==sess.key));
+const outbox=()=>ls.get('pn_out')||[];
+const fdels=()=>ls.get('pn_fdel')||[];
+const hidden=()=>ls.get('pn_hid')||[];
+function feedRefresh(){if($('modal').style.display==='flex')return;if(view==='view')render();else if(view==='list')paintRows()}
+async function flush(){
+  if(flushing||!canFeed()||!sess.ok||!navigator.onLine)return;
+  flushing=true;let n=0;
+  try{
+    for(const o of outbox().filter(o=>o.k===sess.key&&o.sp===sess.space)){
+      const pn=D.panels.find(p=>p.id===o.block.pid);if(pn)await upPhoto(pn);
+      await postMsg(o.c,o.text,o.block);ls.set('pn_out',outbox().filter(x=>x.id!==o.id));n++;
+    }
+    for(const d of fdels().filter(d=>d.sp===sess.space)){
+      await net('PATCH','',{[`feed/${d.id}`]:null,'meta/fu':Date.now()});
+      ls.set('pn_fdel',fdels().filter(x=>x.id!==d.id));
+    }
+    for(const pn of D.panels)for(const b of pn.problems.slice()){
+      if(!b.fq||b.ak!==sess.key)continue;
+      const q=b.fq;await upPhoto(pn);
+      await net('PATCH','',{[`feed/${pn.id}_${b.id}`]:Object.assign(payload(pn,b),{bid:b.id,k:b.ak,by:b.by||sess.name,u:q}),'meta/fu':Date.now()});
+      if(b.fq===q){b.fq=0;b.fu=q;b.fd=sess.space;n++}
+    }
+  }catch(e){}
+  flushing=false;
+  if(n){save();feedRefresh();toast('Caricamento completato')}
+}
+async function feedPull(){
+  const busy=()=>view==='edit'||R||draft;
+  if(pulling||syncing||!canFeed()||!sess.ok||!navigator.onLine||busy())return;
+  pulling=true;
+  try{
+    const sp=sess.space,stamp=sp+'|'+(await net('GET','meta/fu')||0);
+    if(stamp!==lastFu){
+      const all=await net('GET','feed',undefined,'',30000)||{};
+      if(!busy()&&sess.space===sp){
+        const cur0=cur(),del=fdels().map(x=>x.id),hid=hidden();let ch=0,nw=0,miss=0;
+        for(const [fid,v] of Object.entries(all)){
+          if(del.includes(fid))continue;
+          let pn=D.panels.find(p=>p.id===v.pid);
+          if(!pn){
+            if(hid.includes(v.pid))continue;
+            let ph;try{ph=await getPhoto(v.pid)}catch(e){miss=1;continue}
+            pn=D.panels.find(p=>p.id===v.pid);
+            if(!pn){pn={id:v.pid,name:v.pn||'Pannello',photo:ph.d,ar:ph.ar,problems:[],up:true};D.panels.push(pn);ch=1}
+          }
+          const b=pn.problems.find(x=>x.id===v.bid||(x.rid&&x.c===v.c&&x.name===v.name));
+          const f={name:v.name,grade:v.grade,holds:arr(v.holds),note:v.note||'',by:v.by,ak:v.k,fd:sp,fu:v.u};
+          if(!b){pn.problems.push(Object.assign({id:v.bid,send:null,c:v.c},f));ch=1;if(v.k!==sess.key)nw++}
+          else if(b.id===v.bid&&!b.fq&&v.u>(b.fu||0)){Object.assign(b,f);ch=1}
+        }
+        // blocchi tolti dal feed: restano solo se saliti o salvati in una lista
+        D.panels.forEach(pn=>{pn.problems=pn.problems.filter(b=>{
+          if(b.fd!==sp||b.fq||all[pn.id+'_'+b.id])return true;
+          ch=1;if(b.send||inAny(pn.id,b.id)){b.fd='';return true}return false;
+        })});
+        if(!D.panels.some(p=>p.id===D.cur)){D.cur=D.panels[0]?D.panels[0].id:null;idx=0}
+        else{const i=PN().problems.indexOf(cur0);idx=i>=0?i:Math.max(0,Math.min(idx,PN().problems.length-1))}
+        if(!miss)lastFu=stamp;
+        if(ch){save();feedRefresh()}
+        if(nw)toast(nw===1?'1 nuovo blocco nel feed':nw+' nuovi blocchi nel feed');
+      }
+    }
+  }catch(e){}
+  pulling=false;
 }
 
 /* ---------- Liste condivise ---------- */
@@ -1440,38 +1524,56 @@ function paintPeople(){
 }
 function myStats(){
   const all=[];D.panels.forEach(pn=>pn.problems.forEach(b=>all.push({pn,b})));
-  const sent=all.filter(o=>o.b.send),gd={};
-  sent.forEach(o=>{const g=o.b.send.g||o.b.grade;gd[g]=(gd[g]||0)+1});
+  const row=({pn,b})=>Object.assign(payload(pn,b),{bid:b.id,bn:b.by||b.from||(sess?sess.name:'')},b.send?{d:b.send.d,a:b.send.a,s:b.send.s||0,v:b.send.g||b.grade}:{});
+  const t=all.filter(o=>mine(o.b)).map(row).sort((a,b)=>b.c-a.c),s=all.filter(o=>o.b.send).map(row).sort((a,b)=>b.d-a.d),gd={};
+  s.forEach(o=>{gd[o.v]=(gd[o.v]||0)+1});
   const best=Object.keys(gd).sort((a,b)=>GR.indexOf(b)-GR.indexOf(a))[0]||'';
-  const asc=sent.map(o=>({n:o.b.name||'Senza nome',g:o.b.grade,v:o.b.send.g||o.b.grade,pn:o.pn.name,d:o.b.send.d,a:o.b.send.a,s:o.b.send.s||0})).sort((a,b)=>b.d-a.d).slice(0,20);
-  return{st:{tr:all.filter(o=>!o.b.from).length,sn:sent.length,best,gd,u:Date.now()},asc};
+  return{st:{tr:t.length,sn:s.length,best,gd,u:Date.now()},t,s};
 }
 async function syncStats(){
   if(!social()||!sess.ok||!navigator.onLine)return;
   const m=myStats(),hide=(sess.prof&&sess.prof.vis)==='none';
   try{
-    await net('PATCH','',{[`users/${sess.key}/st`]:hide?null:m.st,[`asc/${sess.key}`]:(hide||!m.asc.length)?null:m.asc});
+    if(!hide){const ids=new Set(m.t.concat(m.s).map(x=>x.pid));for(const pn of D.panels)if(ids.has(pn.id)&&pn.photo)await upPhoto(pn)}
+    await net('PATCH','',{[`users/${sess.key}/st`]:hide?null:m.st,[`asc/${sess.key}`]:(hide||!m.s.length)?null:m.s,[`trk/${sess.key}`]:(hide||!m.t.length)?null:m.t},'',30000);
     S.dirty=false;
   }catch(e){S.dirty=true}
 }
 function markStats(){if(!social())return;S.dirty=true;clearTimeout(markStats.h);markStats.h=setTimeout(()=>{syncStats()},1200)}
-function statsHTML(st,asc){
+let stSel='s';
+function statsHTML(st){
   const gd=st.gd||{},gs=Object.keys(gd).sort((a,b)=>GR.indexOf(b)-GR.indexOf(a)),mx=Math.max(1,...gs.map(g=>gd[g]));
-  const dt=d=>new Date(d).toLocaleDateString('it-IT',{day:'numeric',month:'short'});
-  return `<div class="stats"><div><b>${st.tr||0}</b><span>Tracciati</span></div><div><b>${st.sn||0}</b><span>Saliti</span></div><div><b>${st.best||'–'}</b><span>Grado max</span></div></div>
-  ${gs.length?`<div class="sect">Piramide dei gradi</div><div class="pyr">${gs.map(g=>`<div class="pr"><span style="color:${gcol(g)}">${g}</span><div><i style="width:${Math.max(6,gd[g]/mx*100)}%;background:${gcol(g)}"></i></div><b>${gd[g]}</b></div>`).join('')}</div>`:''}
-  <div class="sect">Ultime salite</div>${asc&&asc.length?asc.slice(0,15).map(a=>`<div class="item"><span class="gr" style="color:${gcol(a.g)}">${esc(a.g)}</span><span class="nm">${esc(a.n)}<small>${esc(a.pn||'')} · ${dt(a.d)}${a.a?' · '+a.a+(a.a==1?' tentativo':' tentativi'):''}${a.v&&a.v!==a.g?' · voto '+esc(a.v):''}</small></span><span class="ok">${'★'.repeat(a.s||0)}</span></div>`).join(''):'<div class="mu" style="padding:2px 2px 10px">Ancora nessuna salita.</div>'}`;
+  return `<div class="stats"><button data-k="t"><b>${st.tr||0}</b><span>Tracciati</span></button><button data-k="s"><b>${st.sn||0}</b><span>Saliti</span></button><button data-k="m"><b>${esc(st.best||'–')}</b><span>Grado max</span></button></div>
+  ${gs.length?`<div class="sect">Piramide dei gradi</div><div class="pyr">${gs.map(g=>`<button class="pr" data-k="g:${esc(g)}"><span style="color:${gcol(g)}">${esc(g)}</span><div><i style="width:${Math.max(6,gd[g]/mx*100)}%;background:${gcol(g)}"></i></div><b>${gd[g]}</b></button>`).join('')}</div>`:''}<div id="stl"></div>`;
+}
+function bindStats(st,data,back){
+  const el=$('stl');if(!el)return;
+  const paint=()=>{
+    const norm1=a=>Object.assign({},a,{name:a.name||a.n||'Senza nome',grade:a.grade||a.g,holds:arr(a.holds||[])});
+    const g=stSel==='m'?st.best:stSel.slice(2);
+    const L=(stSel==='t'?data.t:stSel==='s'?data.s:data.s.filter(a=>(a.v||a.grade)===g)).map(norm1);
+    const title=stSel==='t'?'Blocchi tracciati':stSel==='s'?'Blocchi saliti':stSel==='m'?'Saliti al grado max':'Saliti di grado '+g;
+    el.innerHTML=`<div class="sect">${esc(title)}</div>`+(L.length?L.map((a,i)=>`<div class="item" data-i="${i}"><span class="gr" style="color:${gcol(a.grade)}">${esc(a.grade)}</span><span class="nm">${esc(a.name)}<small>${esc(a.pn||'')} · ${new Date(a.d||a.c||Date.now()).toLocaleDateString('it-IT',{day:'numeric',month:'short'})}${a.a?' · '+a.a+(a.a==1?' tentativo':' tentativi'):''}${a.v&&a.v!==a.grade?' · voto '+esc(a.v):''}</small></span><span class="ok">${'★'.repeat(a.s||0)}</span></div>`).join(''):'<div class="mu">Nessun blocco da mostrare.</div>');
+    el.querySelectorAll('.item').forEach(e=>e.onclick=()=>{
+      const a=L[+e.dataset.i];if(!a.pid||!a.holds.length){toast('Dettagli non ancora disponibili: deve aggiornare l\'app');return}
+      const items=L.filter(x=>x.pid&&x.holds.length).map(x=>Object.assign({},x,{rid:'s:'+x.pid+':'+x.bid}));
+      openR(items,items.findIndex(x=>x.bid===a.bid),'stats',null,back);
+    });
+    $('panel').querySelectorAll('[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===stSel));
+  };
+  $('panel').querySelectorAll('.stats [data-k],.pyr [data-k]').forEach(b=>b.onclick=()=>{stSel=b.dataset.k;paint()});
+  paint();
 }
 async function openUser(k,back){
   if(!social()||!sess.ok){toast('Serve il gruppo e la connessione internet');return}
-  UP={key:k,back:back||view,u:(S.users&&S.users[k])||null,asc:[],loading:true};
+  stSel='s';UP={key:k,back:back||view,trk:[],u:(S.users&&S.users[k])||null,asc:[],loading:true};
   view='uprof';render();
   try{
     if(Date.now()-S.relT>5000)await relLoad().catch(()=>{});
     const u=await net('GET','users/'+k)||{n:k};
     if(!UP||UP.key!==k)return;
     UP.u=u;if(S.users)S.users[k]=u;
-    if(k!==sess.key&&canSee(u,k)){const a=await net('GET','asc/'+k)||[];UP.asc=(Array.isArray(a)?a:Object.values(a)).filter(Boolean).sort((x,y)=>(y.d||0)-(x.d||0))}
+    if(k!==sess.key&&canSee(u,k)){const a=await net('GET','asc/'+k)||[];UP.asc=arr(a).filter(Boolean).sort((x,y)=>(y.d||0)-(x.d||0));UP.trk=arr(await net('GET','trk/'+k)||[]).filter(Boolean)}
     UP.loading=false;
   }catch(e){if(UP&&UP.key===k){UP.loading=false;UP.err=1}}
   if(UP&&UP.key===k&&view==='uprof')render();
@@ -1492,12 +1594,14 @@ function rUser(){
     acts+='<button id="um">Messaggio</button>';
   }
   let body='';
-  if(self){const m=myStats();body=statsHTML(m.st,m.asc)}
+  const m=self?myStats():null;
+  if(self)body=statsHTML(m.st);
   else if(UP.err)body='<div class="banner">Non riesco a caricare le statistiche: controlla la connessione.</div>';
-  else if(canSee(u,k))body=u.st?statsHTML(u.st,UP.asc):'<div class="banner">Questa persona non ha ancora registrato salite.</div>';
+  else if(canSee(u,k))body=u.st?statsHTML(u.st):'<div class="banner">Questa persona non ha ancora registrato salite.</div>';
   else body=`<div class="banner">${u.vis==='none'?'Questa persona ha scelto di non mostrare statistiche e salite.':'Statistiche e salite sono visibili solo agli amici.'}</div>`;
   P.innerHTML=`<div class="prof">${avatarRaw(nm,92,prof.av,prof.co,k)}<div class="pn">${esc(nm)}</div><div class="mu">@${esc(k)}${r==='friend'?' · <span class="ok">Amici ✓</span>':''}</div>${prof.bio?`<div class="pbio">${esc(prof.bio)}</div>`:''}${joined?`<div class="mu">${joined}</div>`:''}
   <div class="row" style="width:100%;margin-top:6px;flex-wrap:wrap">${acts}</div></div>${body}`;
+  if($('stl'))bindStats(self?m.st:u.st,self?m:{t:UP.trk,s:UP.asc},'uprof');
   const again=()=>{if(view==='uprof'&&UP&&UP.key===k)openUser(k,UP.back)};
   if($('ua'))$('ua').onclick=async()=>{const f={none:frSend,out:frCancel,in:frAccept,friend:frRemove}[r];await f(k);again()};
   if($('ud'))$('ud').onclick=async()=>{await frDecline(k);again()};
@@ -1678,7 +1782,7 @@ document.addEventListener('click',e=>{
 /* ---------- Cloud personale: gli stessi dati su ogni dispositivo ---------- */
 const hs=t=>{let h=5381;for(let i=0;i<t.length;i++)h=((h<<5)+h+t.charCodeAt(i))|0;return (h>>>0).toString(36)+'.'+t.length};
 const ens=()=>D.sync||(D.sync={o:'',h:{},u:{},ph:{},ru:0,t:0});
-const BLV=b=>({id:b.id,name:b.name||'',grade:b.grade,holds:b.holds||[],note:b.note||'',send:b.send||null,by:b.by||'',from:b.from||'',rid:b.rid||'',c:b.c||0,sh:b.sh||null});
+const BLV=b=>({id:b.id,name:b.name||'',grade:b.grade,holds:b.holds||[],note:b.note||'',send:b.send||null,by:b.by||'',from:b.from||'',rid:b.rid||'',c:b.c||0,sh:b.sh||null,...(b.ak?{ak:b.ak,fd:b.fd||'',fq:b.fq||0,fu:b.fu||0}:{})});
 const arr=x=>Array.isArray(x)?x:Object.values(x||{});
 function snap(){
   const E={};
@@ -1711,7 +1815,7 @@ async function putLocal(t,a,b,r){
   if(t==='b'){
     const p=D.panels.find(x=>x.id===+a);if(!p)return false;
     const nb={id:+b,name:r.name||'',grade:r.grade,holds:arr(r.holds),note:r.note||'',send:r.send||null,c:r.c||0};
-    if(r.by)nb.by=r.by;if(r.from)nb.from=r.from;if(r.rid)nb.rid=r.rid;if(r.sh)nb.sh=r.sh;
+    if(r.by)nb.by=r.by;if(r.from)nb.from=r.from;if(r.rid)nb.rid=r.rid;if(r.sh)nb.sh=r.sh;if(r.ak)Object.assign(nb,{ak:r.ak,fd:r.fd,fq:r.fq,fu:r.fu});
     const i=p.problems.findIndex(x=>x.id===+b);if(i>=0)p.problems[i]=nb;else p.problems.push(nb);return true;
   }
   if(t==='l'){const nl={id:+a,name:r.n||'',items:arr(r.it)},i=D.lists.findIndex(x=>x.id===+a);if(i>=0)D.lists[i]=nl;else D.lists.push(nl);return true}
@@ -1783,7 +1887,7 @@ async function cloudSync(force,manual){
   if(!social()||!sess.ok||sess.local){if(manual)toast('Accedi con il tuo account per sincronizzare');return}
   if(!navigator.onLine){if(manual)toast('Sei offline');return}
   if(syncing){syncAgain=true;return}
-  if(view==='edit'||R||draft){syncAgain=true;return}
+  if(view==='edit'||R||draft||pulling){syncAgain=true;return}
   syncing=true;
   try{
     const sy=ens();if(!sy.o)sy.o=sess.key;
@@ -1814,6 +1918,7 @@ async function tick(){
   if(!social()||document.hidden||!navigator.onLine||$('login').style.display==='flex')return;
   if(!sess.ok)return;
   tn++;
+  await flush();if(tn===1||tn%2===0)await feedPull();
   try{
     if(view==='chat'&&CH)await chatLoad();
     if(view==='chat'||view==='social'||tn%3===0)await lastPoll();
