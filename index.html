@@ -1340,7 +1340,7 @@ async function feedPull(){
           }
           const b=pn.problems.find(x=>x.id===v.bid||(x.rid&&x.c===v.c&&x.name===v.name));
           const f={name:v.name,grade:v.grade,holds:arr(v.holds),note:v.note||'',by:v.by,ak:v.k,fd:sp,fu:v.u};
-          if(!b){pn.problems.push(Object.assign({id:v.bid,send:null,c:v.c},f));ch=1;if(v.k!==sess.key)nw++}
+          if(!b){pn.problems.push(Object.assign({id:v.bid,send:null,c:v.c},f));ch=1;const vis=ls.get('pn_fseen')||[];if(v.k!==sess.key&&!vis.includes(fid)){nw++;ls.set('pn_fseen',vis.concat(fid))}}
           else if(b.id===v.bid&&!b.fq&&v.u>(b.fu||0)){Object.assign(b,f);ch=1}
         }
         // blocchi tolti dal feed: restano solo se saliti o salvati in una lista
